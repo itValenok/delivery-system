@@ -33,28 +33,28 @@ func main() {
 	if err != nil {
 		log.WithError(err).Fatal("Failed to connect to database")
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	// Подключение к Redis
 	redisClient, err := redis.Connect(&cfg.Redis, log)
 	if err != nil {
 		log.WithError(err).Fatal("Failed to connect to Redis")
 	}
-	defer redisClient.Close()
+	defer func() { _ = redisClient.Close() }()
 
 	// Создание Kafka producer
 	producer, err := kafka.NewProducer(&cfg.Kafka, log)
 	if err != nil {
 		log.WithError(err).Fatal("Failed to create Kafka producer")
 	}
-	defer producer.Close()
+	defer func() { _ = producer.Close() }()
 
 	// Создание Kafka consumer
 	consumer, err := kafka.NewConsumer(&cfg.Kafka, log)
 	if err != nil {
 		log.WithError(err).Fatal("Failed to create Kafka consumer")
 	}
-	defer consumer.Stop()
+	defer func() { _ = consumer.Stop() }()
 
 	// Инициализация сервисов
 	orderService := services.NewOrderService(db, log)
@@ -243,5 +243,5 @@ func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
 func writeErrorResponse(w http.ResponseWriter, statusCode int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	fmt.Fprintf(w, `{"error": "%s", "message": "%s"}`, http.StatusText(statusCode), message)
+	_, _ = fmt.Fprintf(w, `{"error": "%s", "message": "%s"}`, http.StatusText(statusCode), message)
 }
