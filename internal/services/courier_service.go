@@ -150,8 +150,7 @@ func (s *CourierService) GetCouriers(status *models.CourierStatus, limit, offset
 	if err != nil {
 		return nil, fmt.Errorf("failed to get couriers: %w", err)
 	}
-	defer rows.Close()
-
+	defer func() { _ = rows.Close() }()
 	var couriers []*models.Courier
 	for rows.Next() {
 		courier := &models.Courier{}
@@ -178,7 +177,7 @@ func (s *CourierService) AssignOrderToCourier(orderID, courierID uuid.UUID) erro
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	// Проверяем, что курьер доступен
 	var courierStatus string

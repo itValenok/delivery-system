@@ -32,7 +32,7 @@ func (s *OrderService) CreateOrder(req *models.CreateOrderRequest) (*models.Orde
 	if err != nil {
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	// Расчет общей суммы заказа
 	var totalAmount float64
@@ -131,7 +131,7 @@ func (s *OrderService) GetOrder(orderID uuid.UUID) (*models.Order, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to get order items: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
 		var item models.OrderItem
@@ -226,7 +226,7 @@ func (s *OrderService) GetOrders(status *models.OrderStatus, courierID *uuid.UUI
 	if err != nil {
 		return nil, fmt.Errorf("failed to get orders: %w", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var orders []*models.Order
 	for rows.Next() {
